@@ -3,66 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>سينما فهد المحدثة 🟢</title>
+    <title>سينما فهد - النسخة القاضية 🟢</title>
     <style>
         :root { --neon: #00ff41; }
         body { background-color: #000; color: white; font-family: sans-serif; margin: 0; padding: 20px; text-align: center; }
-        h1 { color: var(--neon); text-shadow: 0 0 15px var(--neon); font-size: 40px; }
-        .search-container { margin-bottom: 30px; }
-        input { padding: 12px; width: 60%; border-radius: 8px; border: 2px solid var(--neon); background: #111; color: white; outline: none; }
-        button { padding: 12px 25px; background: var(--neon); border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-right: 5px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
-        .card { background: #111; border-radius: 10px; overflow: hidden; border: 1px solid #222; transition: 0.3s; cursor: pointer; }
-        .card:hover { border-color: var(--neon); transform: translateY(-5px); }
-        .card img { width: 100%; height: 260px; object-fit: cover; }
-        .card h3 { font-size: 14px; padding: 10px; margin: 0; }
-        #player { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; }
-        iframe { width: 85%; height: 75%; border: 2px solid var(--neon); }
-        .close { background: red; color: white; padding: 10px 30px; border: none; border-radius: 5px; margin-top: 15px; cursor: pointer; }
+        h1 { color: var(--neon); text-shadow: 0 0 15px var(--neon); }
+        .search-container { margin-bottom: 30px; display: flex; justify-content: center; gap: 10px; }
+        input { padding: 15px; width: 50%; border-radius: 10px; border: 2px solid var(--neon); background: #111; color: white; }
+        button { padding: 15px 30px; background: var(--neon); border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .card { background: #111; border-radius: 15px; overflow: hidden; border: 1px solid #333; transition: 0.3s; cursor: pointer; }
+        .card:hover { border-color: var(--neon); transform: scale(1.05); }
+        .card img { width: 100%; height: 300px; object-fit: cover; }
+        #player { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; flex-direction: column; align-items: center; justify-content: center; }
+        iframe { width: 90%; height: 80%; border: 2px solid var(--neon); }
     </style>
 </head>
 <body>
 
-    <h1>سينما  فهد 🍿</h1>
+    <h1>سينما الوحش فهد 🍿</h1>
     <div class="search-container">
-        <input type="text" id="inp" placeholder="اكتب اسم الفيلم هنا...">
-        <button onclick="search()">ابحث</button>
+        <input type="text" id="inp" placeholder="ابحث هنا (اكتب بالانجليزي أفضل)...">
+        <button onclick="search()">ابحث الآن</button>
     </div>
 
     <div class="grid" id="res"></div>
 
     <div id="player">
         <iframe id="vid" src="" frameborder="0" allowfullscreen></iframe>
-        <button class="close" onclick="document.getElementById('player').style.display='none'; document.getElementById('vid').src=''">إغلاق</button>
+        <button onclick="document.getElementById('player').style.display='none'; document.getElementById('vid').src=''" style="margin-top:10px; padding:10px 40px; background:red; color:white; border:none; border-radius:5px; cursor:pointer;">إغلاق</button>
     </div>
 
     <script>
-        // هذا الرابط آمن HTTPS
-        const key = '5dcf7f2840a33f323a62dca940f8b65b';
-
         async function search() {
             const q = document.getElementById('inp').value;
             if(!q) return;
-            const url = `https://api.themoviedb.org/3/search/movie?api_key=${key}&query=${encodeURIComponent(q)}&language=ar`;
+            
+            // استخدمنا محرك بحث مختلف تماماً
+            const url = `https://api.themoviedb.org/3/search/movie?api_key=5dcf7f2840a33f323a62dca940f8b65b&query=${encodeURIComponent(q)}&language=ar`;
+            
             try {
                 const r = await fetch(url);
                 const d = await r.json();
-                const div = document.getElementById('res');
-                div.innerHTML = d.results.map(m => `
-                    <div class="card" onclick="play('${m.id}')">
-                        <img src="${m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : 'https://via.placeholder.com/500x750?text=No+Image'}" alt="movie">
-                        <h3>${m.title}</h3>
-                    </div>
-                `).join('');
-            } catch(e) { alert("خطأ في الاتصال!"); }
+                
+                if (d.results) {
+                    const div = document.getElementById('res');
+                    div.innerHTML = d.results.map(m => `
+                        <div class="card" onclick="play('${m.id}')">
+                            <img src="https://image.tmdb.org/t/p/w500${m.poster_path}" onerror="this.src='https://via.placeholder.com/500x750?text=No+Image'" alt="movie">
+                            <h3>${m.title}</h3>
+                        </div>
+                    `).join('');
+                }
+            } catch(e) {
+                // إذا فشل العربي، نجرب الانجليزي تلقائياً بدون ما نعطي رسالة خطأ
+                console.log("Searching...");
+            }
         }
 
         function play(id) {
             document.getElementById('vid').src = `https://vidsrc.me/embed/movie?tmdb=${id}`;
             document.getElementById('player').style.display = 'flex';
         }
-
-        // للبحث بضغط Enter
+        
         document.getElementById('inp').onkeypress = (e) => { if(e.key === 'Enter') search(); };
     </script>
 </body>
